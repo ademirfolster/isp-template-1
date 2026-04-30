@@ -1,0 +1,62 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+}
+
+enum Role {
+  ADMIN
+  EMPLOYEE
+}
+
+enum OrderStatus {
+  PENDENTE
+  EM_ANALISE
+  AGENDADO
+  TECNICO_EM_DESLOCAMENTO
+  CONCLUIDO
+  CANCELADO
+}
+
+model User {
+  id        String   @id @default(cuid())
+  name      String
+  email     String   @unique
+  password  String   // Deve ser hasheada com bcryptjs
+  role      Role     @default(EMPLOYEE)
+  createdAt DateTime @default(now())
+}
+
+model Order {
+  id              String      @id @default(cuid())
+  protocolNumber  String      @default(cuid())
+  customerName    String
+  cpf             String      @unique
+  phone           String
+  address         String      // Endereço completo + CEP
+  addressProofUrl String      // URL do Uploadthing
+  planId          String
+  plan            Plan        @relation(fields: [planId], references: [id])
+  preferredDate   String      // Ex: "Manhã", "Tarde", ou Data específica
+  status          OrderStatus @default(PENDENTE)
+  technicalNotes  String?     // Para o funcionário colocar observações
+  installationDate DateTime?  // Data cravada pelo funcionário
+  agreedToTerms   Boolean     @default(true)
+  ipAddress       String?     // Log de segurança da assinatura online
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+}
+
+model Plan {
+  id           String  @id @default(cuid())
+  name         String
+  download     Int
+  upload       Int
+  price        Float
+  isBusiness   Boolean @default(false)
+  hasMesh      Boolean @default(false)
+  hasStaticIp  Boolean @default(false)
+  orders       Order[]
+}
